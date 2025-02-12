@@ -8,6 +8,7 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SimpleAnimatedParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.objecthunter.exp4j.Expression;
 import net.objecthunter.exp4j.ExpressionBuilder;
@@ -41,7 +42,8 @@ public class BaseParticle extends SimpleAnimatedParticle {
     private double ax;
     private double ay;
     private double az;
-    private final List<Integer> entitiesID;
+
+    private final List<Entity> entities;
     private final double ydo;
     private final double xdo;
     private final double zdo;
@@ -60,7 +62,6 @@ public class BaseParticle extends SimpleAnimatedParticle {
     private String vecExpZ;
     private final int entityID;
     private final List<String> DynamicProperties = new ArrayList<>();
-    private boolean isLocked=false;
     private double pitchX;
     private double yawY;
     private double rollZ;
@@ -70,8 +71,8 @@ public class BaseParticle extends SimpleAnimatedParticle {
                         double diameter, int lifetime, String vecExpX, String vecExpY, String vecExpZ,
                         double a_x, double a_y, double a_z, double centerX, double centerY, double centerZ,
                         List<Integer> entitiesID, int entityID, String dyexp, double rx, double ry, double rz,
-                        double internalRandomValueVecX,double internalRandomValueVecY,double internalRandomValueVecZ,String vecAx,String vecAy,
-                        String vecAz,boolean isLocked,double pitchX,double yaw,double rollZ) {
+                        double internalRandomValueVecX, double internalRandomValueVecY, double internalRandomValueVecZ, String vecAx, String vecAy,
+                        String vecAz, double pitchX, double yaw, double rollZ) {
         super(pLevel, pX, pY, pZ, spriteSet, 0);
         this.lifetime = lifetime;
         this.xd = speed.x;
@@ -104,7 +105,8 @@ public class BaseParticle extends SimpleAnimatedParticle {
         this.centerX = centerX;
         this.centerY = centerY;
         this.centerZ = centerZ;
-        this.entitiesID = entitiesID;
+
+        this.entities = entitiesID.stream().map(pLevel::getEntity).toList();
         this.entityID = entityID;
         this.friction = 1F;
         this.dyexp = dyexp;
@@ -117,7 +119,6 @@ public class BaseParticle extends SimpleAnimatedParticle {
         this.vecAx=vecAx;
         this.vecAy=vecAy;
         this.vecAz=vecAz;
-        this.isLocked=isLocked;
         this.pitchX=pitchX;
         this.yawY =yaw;
         this.rollZ=rollZ;
@@ -235,8 +236,8 @@ public class BaseParticle extends SimpleAnimatedParticle {
                 .evaluate();
     }
 
-    public double fixVelocityByExpression(List<Integer> entitiesID, String vecExp) {
-        if (this.entitiesID != null && !this.entitiesID.isEmpty()) {
+    public double fixVelocityByExpression(List<Entity> entities, String vecExp) {
+        if (this.entities != null && !this.entities.isEmpty()) {
             ExpressionBuilder exp_Builder = new ExpressionExtendBuilder(vecExp)
                     .variable("lifetime")
                     .variable("t")
@@ -246,8 +247,8 @@ public class BaseParticle extends SimpleAnimatedParticle {
                     .variable("pt")
                     .variable("sRandom");
 
-            for (int i = 0; i < entitiesID.size(); i++) {
-                if (level.getEntity(entitiesID.get(i)) != null) {
+            for (int i = 0; i < entities.size(); i++) {
+                if (entities.get(i) != null) {
                     exp_Builder
                             .variable("ex" + i)
                             .variable("ey" + i)
@@ -265,11 +266,11 @@ public class BaseParticle extends SimpleAnimatedParticle {
             if(Objects.equals(vecExp, this.vecExpX))exp_.setVariable("sRandom",this.internalRandomValueVecX);
             if(Objects.equals(vecExp, this.vecExpY))exp_.setVariable("sRandom",this.internalRandomValueVecY);
             if(Objects.equals(vecExp, this.vecExpZ))exp_.setVariable("sRandom",this.internalRandomValueVecZ);
-            for (int i = 0; i < entitiesID.size(); i++) {
-                if (level.getEntity(entitiesID.get(i)) != null) {
-                    exp_.setVariable("ex" + i, Objects.requireNonNull(level.getEntity(entitiesID.get(i))).getX() - centerX)
-                            .setVariable("ey" + i, Objects.requireNonNull(level.getEntity(entitiesID.get(i))).getY() - centerY)
-                            .setVariable("ez" + i, Objects.requireNonNull(level.getEntity(entitiesID.get(i))).getZ() - centerZ);
+            for (int i = 0; i < entities.size(); i++) {
+                if (entities.get(i) != null) {
+                    exp_.setVariable("ex" + i, entities.get(i).getX() - centerX)
+                            .setVariable("ey" + i, entities.get(i).getY() - centerY)
+                            .setVariable("ez" + i, entities.get(i).getZ() - centerZ);
 
                 }
             }
@@ -279,7 +280,7 @@ public class BaseParticle extends SimpleAnimatedParticle {
         return 0;
     }
     public void fixAccelerationByExpression() {
-        if(vecAx==null||vecAy==null||vecAz==null){return;} //TODO错误处理
+        if(vecAx==null||vecAy==null||vecAz==null){return;}
         if (vecAx.isEmpty()) {
             ExampleMod.LOGGER.error("X加速度表达式为空");
         }
@@ -372,9 +373,9 @@ public class BaseParticle extends SimpleAnimatedParticle {
 
     }
 
-    public double fixAccelerationByExpression(List<Integer> entitiesID, String vecA) {
-        if(vecAx==null||vecAy==null||vecAz==null){return 0;} //TODO 继续处理
-        if (this.entitiesID != null && !this.entitiesID.isEmpty()) {
+    public double fixAccelerationByExpression(List<Entity> entities, String vecA) {
+        if(vecAx==null||vecAy==null||vecAz==null){return 0;}
+        if (this.entities != null && !this.entities.isEmpty()) {
             ExpressionBuilder exp_Builder = new ExpressionExtendBuilder(vecA)
                     .variable("lifetime")
                     .variable("t")
@@ -388,8 +389,8 @@ public class BaseParticle extends SimpleAnimatedParticle {
 
                     .variable("sRandom");
 
-            for (int i = 0; i < entitiesID.size(); i++) {
-                if (level.getEntity(entitiesID.get(i)) != null) {
+            for (int i = 0; i < entities.size(); i++) {
+                if (entities.get(i) != null) {
                     exp_Builder
                             .variable("ex" + i)
                             .variable("ey" + i)
@@ -408,11 +409,11 @@ public class BaseParticle extends SimpleAnimatedParticle {
                     .setVariable("z", this.getParticleRelativePos().get(2));
 
 
-            for (int i = 0; i < entitiesID.size(); i++) {
-                if (level.getEntity(entitiesID.get(i)) != null) {
-                    exp_.setVariable("ex" + i, Objects.requireNonNull(level.getEntity(entitiesID.get(i))).getX() - centerX)
-                            .setVariable("ey" + i, Objects.requireNonNull(level.getEntity(entitiesID.get(i))).getY() - centerY)
-                            .setVariable("ez" + i, Objects.requireNonNull(level.getEntity(entitiesID.get(i))).getZ() - centerZ);
+            for (int i = 0; i < entities.size(); i++) {
+                if (entities.get(i) != null) {
+                    exp_.setVariable("ex" + i, Objects.requireNonNull(entities.get(i)).getX() - centerX)
+                            .setVariable("ey" + i, Objects.requireNonNull(entities.get(i)).getY() - centerY)
+                            .setVariable("ez" + i, Objects.requireNonNull(entities.get(i)).getZ() - centerZ);
 
                 }
             }
@@ -548,9 +549,9 @@ public class BaseParticle extends SimpleAnimatedParticle {
                 this.originZ + rotatedX[2] + rotatedXY[2], rollZ);
 
         // 应用最终旋转偏移
-        this.x = this.originX + rotatedX[0] + rotatedXY[0] + rotatedXYZ[0];
-        this.y = this.originY + rotatedX[1] + rotatedXY[1] + rotatedXYZ[1];
-        this.z = this.originZ + rotatedX[2] + rotatedXY[2] + rotatedXYZ[2];
+        this.x = this.centerX + rotatedX[0] + rotatedXY[0] + rotatedXYZ[0];
+        this.y = this.centerY + rotatedX[1] + rotatedXY[1] + rotatedXYZ[1];
+        this.z = this.centerZ + rotatedX[2] + rotatedXY[2] + rotatedXYZ[2];
 
         // 重置角速度（可选）
         this.rx = 0;
@@ -589,7 +590,7 @@ public class BaseParticle extends SimpleAnimatedParticle {
         variables.put("g", (double) this.color.y);
         variables.put("b", (double) this.color.z);
         variables.put("w", (double) this.color.w);
-        variables.put("t", (double) this.age);
+        variables.put("t", this.age);
         variables.put("lifetime", (double) this.lifetime);
         variables.put("originX", this.originX);
         variables.put("originY", this.originY);
@@ -603,15 +604,15 @@ public class BaseParticle extends SimpleAnimatedParticle {
         variables.put("rollZ",this.rollZ);
         //特殊:实体自变量
         for (String i : Arrays.asList("x", "y", "z")) {
-            for (int j = 0; j < entitiesID.size(); j++) {
+            for (int j = 0; j < entities.size(); j++) {
                 if (i.equals("x")) {
-                    variables.put("e" + j + i, Objects.requireNonNull(level.getEntity(entitiesID.get(j))).getX());
+                    variables.put("e" + j + i, Objects.requireNonNull(entities.get(j)).getX());
                 }
                 if (i.equals("y")) {
-                    variables.put("e" + j + i, Objects.requireNonNull(level.getEntity(entitiesID.get(j))).getY());
+                    variables.put("e" + j + i, Objects.requireNonNull(entities.get(j)).getY());
                 }
                 if (i.equals("z")) {
-                    variables.put("e" + j + i, Objects.requireNonNull(level.getEntity(entitiesID.get(j))).getZ());
+                    variables.put("e" + j + i, Objects.requireNonNull(entities.get(j)).getZ());
                 }
             }
         }
@@ -751,20 +752,16 @@ public class BaseParticle extends SimpleAnimatedParticle {
             try {
                 stringMap(splitString(DynamicProperty).get(0), splitString(DynamicProperty).get(1));
             } catch (Exception e) {
-                if (this.age % 100 == 0)
-                    if (Minecraft.getInstance().player != null) {
-                        System.err.println("发射错误:"+e);
-                        Minecraft.getInstance().player.sendSystemMessage(Component.literal("未知表达式,跳过属性映射"));
-                    }
+                //                        System.err.println("发生错误:"+e);
             }
         }
     }
     private void fixVecExpWithEntity(){
-        if (this.entitiesID != null && !this.entitiesID.isEmpty()) {
+        if (this.entities != null && !this.entities.isEmpty()) {
             try {
-                this.xd+=fixVelocityByExpression(this.entitiesID, this.vecExpX);
-                this.yd+=fixVelocityByExpression(this.entitiesID, this.vecExpY);
-                this.zd+=fixVelocityByExpression(this.entitiesID, this.vecExpZ);
+                this.xd+=fixVelocityByExpression(this.entities, this.vecExpX);
+                this.yd+=fixVelocityByExpression(this.entities, this.vecExpY);
+                this.zd+=fixVelocityByExpression(this.entities, this.vecExpZ);
 
             } catch (UnknownFunctionOrVariableException e) {
                 if (this.age % 100 == 0) {
@@ -789,11 +786,11 @@ public class BaseParticle extends SimpleAnimatedParticle {
         }
     }
     private void fixAExpWithEntity(){
-        if (this.entitiesID != null && !this.entitiesID.isEmpty()) {
+        if (this.entities != null && !this.entities.isEmpty()) {
             try {
-                this.ax+=fixAccelerationByExpression(this.entitiesID,this.vecAx);
-                this.ay+=fixAccelerationByExpression(this.entitiesID,this.vecAy);
-                this.az+=fixAccelerationByExpression(this.entitiesID,this.vecAz);
+                this.ax+=fixAccelerationByExpression(this.entities,this.vecAx);
+                this.ay+=fixAccelerationByExpression(this.entities,this.vecAy);
+                this.az+=fixAccelerationByExpression(this.entities,this.vecAz);
 
             } catch (UnknownFunctionOrVariableException e) {
                 if (this.age % 100 == 0) {
@@ -818,12 +815,12 @@ public class BaseParticle extends SimpleAnimatedParticle {
         }
     }
     private void fixVecExpWithoutEntity(){
-        if (entitiesID != null && entityID == 0 && entitiesID.isEmpty()) {
+        if (entities != null && entityID == 0 && entities.isEmpty()) {
             fixVelocityByExpression();
         }
     }
     private void fixAExpWithoutEntity(){
-        if (entitiesID != null && entityID == 0 && entitiesID.isEmpty()) {
+        if (entities != null && entityID == 0 && entities.isEmpty()) {
             fixAccelerationByExpression();
         }
     }
@@ -834,13 +831,8 @@ public class BaseParticle extends SimpleAnimatedParticle {
         this.zd = zdo;
         this.yd = ydo;
         this.xd = xdo;
-        if(!isLocked){
-            if(this.pitchX==-1&&this.rollZ==-1&&this.yawY==-1) {}else {
-                setRotationAngles(pitchX,yawY,rollZ);
-            }
+            if(!(this.pitchX==-1&&this.rollZ==-1&&this.yawY==-1)) { setRotationAngles(pitchX,yawY,rollZ);}
             updateSprite(); // 更新纹理
-
-
             UpdateDynamicExpToFactory(); // 把dyExp切割,然后清空dyExp
             dynamicProcess();  // 处理切割后的动态属性映射
             fixVecExpWithEntity(); // 有实体的速度表达式更新
@@ -858,6 +850,6 @@ public class BaseParticle extends SimpleAnimatedParticle {
 
     }
 
-}
+
 
 

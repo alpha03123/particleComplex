@@ -6,6 +6,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
@@ -22,6 +25,9 @@ import org.joml.Vector3d;
 import java.util.*;
 
 public class BaseEntity extends Entity {
+    private static final EntityDataAccessor<Integer> DATA_LIFETIME =
+            SynchedEntityData.defineId(BaseEntity.class, EntityDataSerializers.INT);
+
     private Vector3d speed;
     private double rz;
     private double ry;
@@ -61,7 +67,6 @@ public class BaseEntity extends Entity {
 
     public BaseEntity(EntityType<?> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
-        this.lifetime = 80;
         this.xd = 0;
         this.yd = 0;
         this.zd = 0;
@@ -98,7 +103,8 @@ public class BaseEntity extends Entity {
             this.yo = this.getY();
             this.zo = this.getZ();
             this.age+=1;
-            if (this.age >= this.lifetime) {
+            if (this.age >= this.getLifetime()) {
+                System.out.println(lifetime);
                 this.discard();
             } else {
                 this.setPos(this.getX() + this.xd,this.getY() + this.yd,this.getZ() + this.zd);
@@ -108,7 +114,7 @@ public class BaseEntity extends Entity {
             this.yo = this.getY();
             this.zo = this.getZ();
             this.age+=1;
-            if (this.age >= this.lifetime) {
+            if (this.age >= this.getLifetime()) {
                 this.discard();
             } else {
                 this.move(MoverType.SELF,new Vec3( this.xd, this.yd, this.zd));
@@ -120,7 +126,7 @@ public class BaseEntity extends Entity {
 
     }}
 
-    public void fixVelocityByExpression() { //TODO 错了
+    public void fixVelocityByExpression() {
 
         if (vecExpX.isEmpty()) {
             this.vecExpX="0";
@@ -146,11 +152,11 @@ public class BaseEntity extends Entity {
 
 
             this.xd = expX.setVariable("t", this.age)
-                    .setVariable("lifetime", this.lifetime)
+                    .setVariable("lifetime", this.getLifetime())
                     .setVariable("x", this.getParticleRelativePos().get(0))
                     .setVariable("y", this.getParticleRelativePos().get(1))
                     .setVariable("z", this.getParticleRelativePos().get(2))
-                    .setVariable("pt",this.age/this.lifetime)
+                    .setVariable("pt",this.age/this.getLifetime())
                     .evaluate();
 
 
@@ -164,11 +170,11 @@ public class BaseEntity extends Entity {
                     .build();
 
             this.yd += expY.setVariable("t", this.age)
-                    .setVariable("lifetime", this.lifetime)
+                    .setVariable("lifetime", this.getLifetime())
                     .setVariable("x", this.getParticleRelativePos().get(0))
                     .setVariable("y", this.getParticleRelativePos().get(1))
                     .setVariable("z", this.getParticleRelativePos().get(2))
-                    .setVariable("pt",this.age/this.lifetime)
+                    .setVariable("pt",this.age/this.getLifetime())
                     .evaluate();
         } catch (Exception e) {
             System.err.println("错误的参数格式");
@@ -186,8 +192,8 @@ public class BaseEntity extends Entity {
                 .setVariable("x", this.getParticleRelativePos().get(0))
                 .setVariable("y", this.getParticleRelativePos().get(1))
                 .setVariable("z", this.getParticleRelativePos().get(2))
-                .setVariable("lifetime", this.lifetime)
-                .setVariable("pt",this.age/this.lifetime)
+                .setVariable("lifetime", this.getLifetime())
+                .setVariable("pt",this.age/this.getLifetime())
                 .evaluate();
     }
 
@@ -212,7 +218,7 @@ public class BaseEntity extends Entity {
             Expression exp_ = exp_Builder.build();
             exp_.setVariable("t", this.age)
                     .setVariable("lifetime", this.getLifetime())
-                    .setVariable("pt",this.age/this.lifetime)
+                    .setVariable("pt",this.age/this.getLifetime())
                     .setVariable("x", this.getParticleRelativePos().get(0))
                     .setVariable("y", this.getParticleRelativePos().get(1))
                     .setVariable("z", this.getParticleRelativePos().get(2));
@@ -235,7 +241,7 @@ public class BaseEntity extends Entity {
 
 
     public void fixAccelerationByExpression() {
-        if(vecAx==null||vecAy==null||vecAz==null){return;} //TODO错误处理
+        if(vecAx==null||vecAy==null||vecAz==null){return;}
         if (vecAx.isEmpty()) {
             ExampleMod.LOGGER.error("X加速度表达式为空");
         }
@@ -261,14 +267,14 @@ public class BaseEntity extends Entity {
 
 
             this.ax = expX.setVariable("t", this.age)
-                    .setVariable("lifetime", this.lifetime)
+                    .setVariable("lifetime", this.getLifetime())
                     .setVariable("x", this.getParticleRelativePos().get(0))
                     .setVariable("y", this.getParticleRelativePos().get(1))
                     .setVariable("z", this.getParticleRelativePos().get(2))
                     .setVariable("vx",this.xd)
                     .setVariable("vy",this.yd)
                     .setVariable("vz",this.zd)
-                    .setVariable("pt",this.age/this.lifetime)
+                    .setVariable("pt",this.age/this.getLifetime())
                     .evaluate();
 
 
@@ -285,14 +291,14 @@ public class BaseEntity extends Entity {
                     .build();
 
             this.ay += expY.setVariable("t", this.age)
-                    .setVariable("lifetime", this.lifetime)
+                    .setVariable("lifetime", this.getLifetime())
                     .setVariable("x", this.getParticleRelativePos().get(0))
                     .setVariable("y", this.getParticleRelativePos().get(1))
                     .setVariable("z", this.getParticleRelativePos().get(2))
                     .setVariable("vx",this.xd)
                     .setVariable("vy",this.yd)
                     .setVariable("vz",this.zd)
-                    .setVariable("pt",this.age/this.lifetime)
+                    .setVariable("pt",this.age/this.getLifetime())
                     .evaluate();
         } catch (Exception e) {
             System.err.println("错误的参数格式");
@@ -316,14 +322,14 @@ public class BaseEntity extends Entity {
                 .setVariable("vx",this.xd)
                 .setVariable("vy",this.yd)
                 .setVariable("vz",this.zd)
-                .setVariable("lifetime", this.lifetime)
-                .setVariable("pt",this.age/this.lifetime)
+                .setVariable("lifetime", this.getLifetime())
+                .setVariable("pt",this.age/this.getLifetime())
                 .evaluate();
 
     }
 
     public double fixAccelerationByExpression(List<Integer> entitiesID, String vecA) {
-        if(vecAx==null||vecAy==null||vecAz==null){return 0;} //TODO 继续处理
+        if(vecAx==null||vecAy==null||vecAz==null){return 0;}
         if (this.entitiesID != null && !this.entitiesID.isEmpty()) {
             ExpressionBuilder exp_Builder = new ExpressionExtendBuilder(vecA)
                     .variable("lifetime")
@@ -354,7 +360,7 @@ public class BaseEntity extends Entity {
                     .setVariable("vz",this.zd)
                     .setVariable("x", this.getParticleRelativePos().get(0))
                     .setVariable("y", this.getParticleRelativePos().get(1))
-                    .setVariable("pt",this.age/this.lifetime)
+                    .setVariable("pt",this.age/this.getLifetime())
                     .setVariable("z", this.getParticleRelativePos().get(2));
 
 
@@ -495,11 +501,11 @@ public class BaseEntity extends Entity {
         variables.put("y", this.getY());
         variables.put("z", this.getZ());
         variables.put("t", this.age);
-        variables.put("lifetime", (double) this.lifetime);
+        variables.put("lifetime", (double) this.getLifetime());
         variables.put("originX", this.originX);
         variables.put("originY", this.originY);
         variables.put("originZ", this.originZ);
-        variables.put("pt",this.age/this.lifetime);
+        variables.put("pt",this.age/this.getLifetime());
 
         //特殊:实体自变量
         for (String i : Arrays.asList("x", "y", "z")) {
@@ -575,7 +581,7 @@ public class BaseEntity extends Entity {
                 this.rz = e_.setVariables(variables).evaluate();
                 break;
             case "lifetime":
-                this.lifetime = (int) e_.setVariables(variables).evaluate();
+                this.setLifetime ((int) e_.setVariables(variables).evaluate());;
                 break;
             case "t":
                 this.age = (int) e_.setVariables(variables).evaluate();
@@ -683,8 +689,13 @@ public class BaseEntity extends Entity {
         this.vecExpY= String.valueOf(vy);
         this.vecExpZ= String.valueOf(vz);
     }
-    public void setLifetime(int lifetime){
-        this.lifetime=lifetime;
+    public void setLifetime(int lifetime) {
+        this.entityData.set(DATA_LIFETIME, lifetime); // 同步字段
+    }
+
+    // 修改 getLifetime 方法以读取同步数据
+    public int getLifetime() {
+        return this.entityData.get(DATA_LIFETIME);
     }
 
     public BaseEntity setRotation(double rx, double ry, double rz) {
@@ -695,9 +706,7 @@ public class BaseEntity extends Entity {
     }
     public BaseEntity setEntitiesID(List<Integer> entitiesID) {
         Level levelT =this.level();
-        if(!levelT.isClientSide){
-            this.entitiesID = entitiesID.stream().toList();
-        }
+        this.entitiesID = entitiesID.stream().toList();
         return this;
     }
     public BaseEntity setVecExp(String vecExpX,String vecExpY,String vecExpZ){
@@ -712,9 +721,7 @@ public class BaseEntity extends Entity {
         this.vecAz=vecExpAZ;
         return this;
     }
-    public int getLifetime(){
-        return this.lifetime;
-    }
+
     public double getAge(){
         return this.age;
     }
@@ -744,7 +751,7 @@ public class BaseEntity extends Entity {
         UpdateDynamicExpToFactory(); // 把dyExp切割,然后清空dyExp
         dynamicProcess();  // 处理切割后的动态属性映射
         fixVecExpWithEntity(); // 有实体的速度表达式更新
-        fixVecExpWithoutEntity(); // 无实体的速度表达式更新//TODO 错在这里
+        fixVecExpWithoutEntity(); // 无实体的速度表达式更新
 
         rotate(); // 旋转
         fixVelocityByAcceleration(); // 根据 v=at 修改速度
@@ -802,16 +809,20 @@ public class BaseEntity extends Entity {
 
     @Override
     protected void defineSynchedData() {
-
+        this.entityData.define(DATA_LIFETIME, 80); // 默认值80
     }
 
-    @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
 
+    @Override
+    protected void readAdditionalSaveData(CompoundTag pCompound) {
+        if (pCompound.contains("Lifetime")) {
+            this.setLifetime(pCompound.getInt("Lifetime"));
+        }
     }
 
+    // 在 BaseEntity 的 addAdditionalSaveData 方法中添加：
     @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag pCompound) {
-
+    protected void addAdditionalSaveData(CompoundTag pCompound) {
+        pCompound.putInt("Lifetime", this.getLifetime());
     }
 }

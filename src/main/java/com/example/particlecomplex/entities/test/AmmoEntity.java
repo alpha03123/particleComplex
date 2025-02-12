@@ -121,10 +121,7 @@ public class AmmoEntity extends Projectile {
                 this.getY()+ new Random().nextDouble(radius),
                 this.getZ()+ new Random().nextDouble(radius)},
                 {this.entity.getX(),this.entity.getY(),this.entity.getZ()}};
-        System.out.println(this.getX());
-        System.out.println(this.getY());
-        System.out.println(this.entity.getX());
-        System.out.println(this.entity.getY());
+
         scheduler.addTask(new createByCurveTask(areaParticle,0.05,a,"BezierCurve",1));
         scheduler.addTask(new createByCurveTask(areaParticle,0.05,a,"BezierCurve",20));
     }

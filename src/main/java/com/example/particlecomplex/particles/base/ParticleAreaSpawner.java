@@ -310,7 +310,7 @@ public class ParticleAreaSpawner {
 
     @SubscribeEvent
     // 用于处理每帧粒子效果的逻辑
-    public static void onFrameTick(TickEvent.ClientTickEvent event) {
+    public static void onFrameTick(TickEvent event) {
         List<BaseParticleType> particlesToRemove = new ArrayList<>();
 
         // 遍历所有粒子并处理它们的渲染逻辑
@@ -379,7 +379,7 @@ public class ParticleAreaSpawner {
                 serverLevel.sendParticles(
                         player, particle, true,
                         point[0], point[1], point[2],
-                        1, 0, 0, 0, 0
+                        0, 0, 0, 0, 0
                 );
             }
         }

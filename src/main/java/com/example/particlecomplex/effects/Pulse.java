@@ -16,7 +16,6 @@ import org.joml.Vector4i;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
-//TODO 做好AreaSpawner的ServerLevel的sendParticle方法,effect里最好不要塞客户端方法
 public class Pulse extends MobEffect {
 
     public Pulse(MobEffectCategory pCategory, int pColor) {

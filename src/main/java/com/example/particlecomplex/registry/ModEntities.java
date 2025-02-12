@@ -22,7 +22,7 @@ public class ModEntities {
                     .build("ammo"));
 
     public static final RegistryObject<EntityType<BaseEntity>> BASE =
-            ENTITY_TYPES.register("base", () -> EntityType.Builder.<BaseEntity>of(BaseEntity::new, MobCategory.MISC)
+            ENTITY_TYPES.register("base", () -> EntityType.Builder.<BaseEntity>of((pEntityType, pLevel) -> new BaseEntity(pEntityType,pLevel), MobCategory.MISC)
                     .sized(0.5F, 0.5F)
                     .build("base"));
 

@@ -7,6 +7,7 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3d;
 import org.joml.Vector4i;
@@ -36,6 +37,7 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
     private String vecExpY;
     private String vecExpZ;
     private List<Integer> entitiesID;
+    private List<Entity> entities;
     private double ax;
     private double ay;
     private double az;

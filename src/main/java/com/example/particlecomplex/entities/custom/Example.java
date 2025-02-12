@@ -5,7 +5,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 
 public class Example extends BaseEntity {
-    public Example(EntityType<?> pEntityType, Level pLevel) {
+    public Example(EntityType<?> pEntityType, Level pLevel,int lifetime) {
         super(pEntityType, pLevel);
 
     }
