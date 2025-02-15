@@ -3,7 +3,7 @@ package com.example.particlecomplex.registry;
 import com.example.particlecomplex.ExampleMod;
 import com.example.particlecomplex.entities.test.AmmoEntity;
 
-import com.example.particlecomplex.entities.base.BaseEntity;
+
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -20,12 +20,6 @@ public class ModEntities {
             ENTITY_TYPES.register("ammo", () -> EntityType.Builder.<AmmoEntity>of(AmmoEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
                     .build("ammo"));
-
-    public static final RegistryObject<EntityType<BaseEntity>> BASE =
-            ENTITY_TYPES.register("base", () -> EntityType.Builder.<BaseEntity>of((pEntityType, pLevel) -> new BaseEntity(pEntityType,pLevel), MobCategory.MISC)
-                    .sized(0.5F, 0.5F)
-                    .build("base"));
-
 
     public static void __init__() {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();

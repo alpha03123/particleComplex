@@ -16,19 +16,15 @@ import java.util.*;
 
 @Mod.EventBusSubscriber(modid = ExampleMod.MODID)
 public class ParticleAreaSpawner {
-    private  static int id;
 
-    private  int lockTime;
-    private  boolean startLockMode;
-    private  int targetTime;
 
     private final BaseParticleType type;
     private final double start;
     private final double end;
     private final double step;
     private static Level level;
+    private static int GENERAL_RENDER_FIX =0;
 
-    // 添加 ServerLevel 支持
 
     private static final ArrayList<ArrayList<double[]>> pointsFromParticles = new ArrayList<>();
     private static final ArrayList<BaseParticleType> particles = new ArrayList<>();
@@ -38,7 +34,6 @@ public class ParticleAreaSpawner {
     private String yPositionExpression = null;
     private String zPositionExpression = null;
 
-    // 添加极坐标系表达式
     private String rExpression = null;
     private String thetaExpression = null;
     private String phiExpression = null;
@@ -77,53 +72,54 @@ public class ParticleAreaSpawner {
     public void createByPositionExpression(double o_x, double o_y, double o_z) {
         if (xPositionExpression == null || yPositionExpression == null || zPositionExpression == null) {
             ExampleMod.LOGGER.error("发现空表达式,全部替换为0");
-            this.xPositionExpression="0";
-            this.yPositionExpression="0";
-            this.zPositionExpression="0";
+            this.xPositionExpression = "0";
+            this.yPositionExpression = "0";
+            this.zPositionExpression = "0";
         }
         ArrayList<double[]> points = new ArrayList<>();
-        Expression expX = new ExpressionExtendBuilder(this.xPositionExpression)
-                .variable("t")
-                .variable("x")
-                .variable("y")
-                .variable("z")
-                .build();
 
-        Expression expY = new ExpressionExtendBuilder(this.yPositionExpression)
-                .variable("t")
-                .variable("x")
-                .variable("y")
-                .variable("z")
-                .build();
+        try {
+            Expression expX = new ExpressionExtendBuilder(this.xPositionExpression)
+                    .variable("t")
+                    .variable("x")
+                    .variable("y")
+                    .variable("z")
+                    .build();
+            Expression expY = new ExpressionExtendBuilder(this.yPositionExpression)
+                    .variable("t")
+                    .variable("x")
+                    .variable("y")
+                    .variable("z")
+                    .build();
+            Expression expZ = new ExpressionExtendBuilder(this.zPositionExpression)
+                    .variable("t")
+                    .variable("x")
+                    .variable("y")
+                    .variable("z")
+                    .build();
 
-        Expression expZ = new ExpressionExtendBuilder(this.zPositionExpression)
-                .variable("t")
-                .variable("x")
-                .variable("y")
-                .variable("z")
-                .build();
+            double relPosX = 0;
+            double relPosY = 0;
+            double relPosZ = 0;
 
-        double relPosX=0;
-        double relPosY=0;
-        double relPosZ=0;
+            for (double i = this.start; i <= end; i += step) {
+                double offset_x = expX.setVariables(Map.of("t", i, "x", relPosX, "y", relPosY, "z", relPosZ)).evaluate();
+                double offset_y = expY.setVariables(Map.of("t", i, "x", relPosX, "y", relPosY, "z", relPosZ)).evaluate();
+                double offset_z = expZ.setVariables(Map.of("t", i, "x", relPosX, "y", relPosY, "z", relPosZ)).evaluate();
 
-        for (double i = this.start; i <= end; i += step) {
-            double offset_x = expX.setVariables(Map.of("t", (double) i,"x",relPosX,"y",relPosY,"z",relPosZ)).evaluate();
+                points.add(new double[]{o_x + offset_x, o_y + offset_y, o_z + offset_z});
+            }
 
-            double offset_y = expY.setVariables(Map.of("t", (double) i,"x",relPosX,"y",relPosY,"z",relPosZ)).evaluate();
-
-            double offset_z = expZ.setVariables(Map.of("t", (double) i,"x",relPosX,"y",relPosY,"z",relPosZ)).evaluate();
-
-            double[] newPoint = new double[]{
-                    o_x + offset_x,
-                    o_y + offset_y,
-                    o_z + offset_z
-            };
-            points.add(newPoint);
+            // 原子性添加
+            synchronized (particles) {
+                particles.add(type);
+                pointsFromParticles.add(points);
+            }
+        } catch (Exception e) {
+            ExampleMod.LOGGER.error("创建粒子时发生异常", e);
         }
-        particles.add(type);
-        pointsFromParticles.add(points);
     }
+
 
     public void createByPositionEquation(double o_x, double o_y, double o_z, String Equation, double tolerance) {
         EquationSolver solver = new EquationSolver(Equation, tolerance);
@@ -140,21 +136,20 @@ public class ParticleAreaSpawner {
             };
             points_n.add(newPoint);
         }
-        particles.add(type);
-        pointsFromParticles.add(points_n);
-        if(startLockMode){
-            lockingParticles.add(type);
+        synchronized (particles) {
+            particles.add(type);
+            pointsFromParticles.add(points_n);
         }
     }
     public void createSingle(double o_x, double o_y, double o_z) {
         ArrayList<double[]> points_n = new ArrayList<>();
         double[] newPoint = new double[]{o_x , o_y, o_z};
         points_n.add(newPoint);
-        particles.add(type);
-        pointsFromParticles.add(points_n);
-        if(startLockMode){
-            lockingParticles.add(type);
+        synchronized (particles) {
+            particles.add(type);
+            pointsFromParticles.add(points_n);
         }
+
     }
 
 
@@ -197,9 +192,9 @@ public class ParticleAreaSpawner {
         double relPosZ=0;
 
         for (double i = this.start; i <= end; i += step) {
-            double r = expR.setVariables(Map.of("t", (double) i,"x",relPosX,"y",relPosY,"z",relPosZ)).evaluate();
-            double theta = Math.toRadians(expTheta.setVariables(Map.of("t", (double) i,"x",relPosX,"y",relPosY,"z",relPosZ)).evaluate());
-            double phi = Math.toRadians(expPhi.setVariables(Map.of("t", (double) i,"x",relPosX,"y",relPosY,"z",relPosZ)).evaluate());
+            double r = expR.setVariables(Map.of("t", i,"x",relPosX,"y",relPosY,"z",relPosZ)).evaluate();
+            double theta = Math.toRadians(expTheta.setVariables(Map.of("t",  i,"x",relPosX,"y",relPosY,"z",relPosZ)).evaluate());
+            double phi = Math.toRadians(expPhi.setVariables(Map.of("t", i,"x",relPosX,"y",relPosY,"z",relPosZ)).evaluate());
 
             // 极坐标到直角坐标转换
             double offset_x = r * Math.sin(phi) * Math.cos(theta);
@@ -216,10 +211,9 @@ public class ParticleAreaSpawner {
             };
             points.add(newPoint);
         }
-        particles.add(type);
-        pointsFromParticles.add(points);
-        if(startLockMode){
-            lockingParticles.add(type);
+        synchronized (particles) {
+            particles.add(type);
+            pointsFromParticles.add(points);
         }
     }
 
@@ -240,11 +234,11 @@ public class ParticleAreaSpawner {
             };
             points.add(pointsN);
         }
-        particles.add(type);
-        pointsFromParticles.add(points);
-        if(startLockMode){
-            lockingParticles.add(type);
+        synchronized (particles) {
+            particles.add(type);
+            pointsFromParticles.add(points);
         }
+
     }
 
     static class ControlPointLineSegments {
@@ -299,11 +293,11 @@ public class ParticleAreaSpawner {
                 points.add(pointsN);
             }
         }
-        particles.add(type);
-        pointsFromParticles.add(points);
-        if(startLockMode){
-            lockingParticles.add(type);
+        synchronized (particles) {
+            particles.add(type);
+            pointsFromParticles.add(points);
         }
+
     }
 
 
@@ -311,31 +305,40 @@ public class ParticleAreaSpawner {
     @SubscribeEvent
     // 用于处理每帧粒子效果的逻辑
     public static void onFrameTick(TickEvent event) {
-        List<BaseParticleType> particlesToRemove = new ArrayList<>();
+        GENERAL_RENDER_FIX++;
+        if(GENERAL_RENDER_FIX %10==0){
+            List<BaseParticleType> particlesToRemove = new ArrayList<>();
 
-        // 遍历所有粒子并处理它们的渲染逻辑
-        for (int i = 0; i < pointsFromParticles.size(); i++) {
-            BaseParticleType particle = particles.get(i);
-            if (particle == null) continue;  // 注意：这里可能需要改为 continue 避免跳过后续粒子
+            // 遍历所有粒子并处理它们的渲染逻辑
+            synchronized (particles) {
+                for (int i = 0; i < pointsFromParticles.size(); i++) {
+                    if (i >= particles.size()) {
+                        ExampleMod.LOGGER.error("粒子列表不同步，跳过索引 {}", i);
+                        break;
+                    }
 
-            // 根据粒子FPS计算需要渲染的帧数
-            int framesToRender = calculateFramesToRender(particle);
+                    BaseParticleType particle = particles.get(i);
+                    if (particle == null) continue;  // 注意：这里可能需要改为 continue 避免跳过后续粒子
 
-            // 获取该粒子的坐标点集合
-            ArrayList<double[]> points = pointsFromParticles.get(i);
-            if (points == null) {
-                points = new ArrayList<>();
+                    // 根据粒子FPS计算需要渲染的帧数
+                    int framesToRender = calculateFramesToRender(particle);
+
+                    // 获取该粒子的坐标点集合
+                    ArrayList<double[]> points = pointsFromParticles.get(i);
+                    if (points == null) {
+                        points = new ArrayList<>();
+                    }
+
+                    // 处理单个粒子的帧渲染
+                    boolean shouldRemove = renderParticleFrames(particle, points, framesToRender);
+                    if (shouldRemove) {
+                        particlesToRemove.add(particle);
+                    }
+                }
             }
-
-            // 处理单个粒子的帧渲染
-            boolean shouldRemove = renderParticleFrames(particle, points, framesToRender);
-            if (shouldRemove) {
-                particlesToRemove.add(particle);
-            }
+            removeMarkedParticles(particlesToRemove);
         }
 
-        // 移除所有需要删除的粒子
-        removeMarkedParticles(particlesToRemove);
     }
 
     // 计算需要渲染的帧数
@@ -371,7 +374,6 @@ public class ParticleAreaSpawner {
     // 发送粒子到客户端/服务端
     private static void sendParticle(BaseParticleType particle, double[] point) {
         if (level == null) return;
-        id++;
         // 服务端需要发送给所有玩家
         if (!level.isClientSide) {
             ServerLevel serverLevel = (ServerLevel) level;
@@ -396,8 +398,19 @@ public class ParticleAreaSpawner {
     // 移除已标记的粒子
     private static void removeMarkedParticles(List<BaseParticleType> particlesToRemove) {
         for (BaseParticleType particle : particlesToRemove) {
-            int index = particles.indexOf(particle);
-            if (index != -1) {
+            int index;
+            synchronized (particles) {
+                index = particles.indexOf(particle);
+                if (index == -1) continue;
+
+                // 检查索引是否有效
+                if (index >= particles.size() || index >= pointsFromParticles.size()) {
+                    ExampleMod.LOGGER.error("无效索引 {}，particles大小: {}, pointsFromParticles大小: {}",
+                            index, particles.size(), pointsFromParticles.size());
+                    continue;
+                }
+
+                // 移除元素
                 pointsFromParticles.remove(index);
                 particles.remove(index);
             }

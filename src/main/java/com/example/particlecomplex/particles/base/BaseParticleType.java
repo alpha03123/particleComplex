@@ -4,10 +4,12 @@ import com.example.particlecomplex.registry.ModParticleType;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.Cod;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3d;
 import org.joml.Vector4i;
@@ -150,7 +152,7 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
     };
 
 
-    public BaseParticleType(Vector3d speed, Vector4i color, float diameter, int lifetime, String vecExpX, String vecExpY, String vecExpZ, double ax, double ay, double az, double centerX, double centerY, double centerZ, List<Integer> entitiesID, int entityID, int fps, String dynamicExp, double rx, double ry, double rz,String vecAx,String vecAy,String vecAz,boolean isLocked,double pitchX,double yawY,double rollZ) {
+    public BaseParticleType(Vector3d speed, Vector4i color, float diameter, int lifetime, String vecExpX, String vecExpY, String vecExpZ, double ax, double ay, double az, double centerX, double centerY, double centerZ, List<Integer> entitiesID, int entityID, int fps, String dynamicExp, double rx, double ry, double rz, String vecAx, String vecAy, String vecAz, boolean isLocked, double pitchX, double yawY, double rollZ) {
 
         super(true, DESERIALIZER);//控制粒子在人视线之外是否渲染(薛定谔的粒子
         this.speed = speed;
@@ -185,7 +187,7 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
 
     //ININTIAL
     public BaseParticleType() {
-        super(false, DESERIALIZER);
+        super(true, DESERIALIZER);
         this.speed = new Vector3d(0, 0, 0);
         this.color = new Vector4i(100, 100, 100, 255);
         this.diameter = 1;
@@ -254,10 +256,12 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
                 this.getType(), diameter, color.x(), color.y(), color.z(), color.w(), speed.x(), speed.y(), speed.z(), lifetime) + "...andMore";
     }
 
-    @Override
-    public @NotNull Codec<BaseParticleType> codec() {
-        return Codec.unit(new BaseParticleType());
-    }
+
+
+
+
+
+
 
     public BaseParticleType setDynamicExp(String dynamicExp) {
         String[] parts = dynamicExp.split(";");
@@ -281,7 +285,7 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
     public double[] getAngle(){
         return new  double[]{pitchX,yawY,rollZ};
     }
-    public BaseParticleType setAngle( double pitchX,double yawY,double rollZ){
+    public BaseParticleType setAngle(double pitchX, double yawY, double rollZ){
         this.pitchX=pitchX;
         this.yawY=yawY;
         this.rollZ=rollZ;
@@ -466,4 +470,8 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
     }
 
 
+    @Override
+    public Codec<BaseParticleType> codec() {
+        return null;
+    }
 }

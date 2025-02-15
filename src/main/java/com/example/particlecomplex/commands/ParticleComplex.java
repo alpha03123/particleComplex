@@ -1,10 +1,10 @@
 package com.example.particlecomplex.commands;
 import com.example.particlecomplex.ExampleMod;
+import com.example.particlecomplex.particles.base.BaseParticleType;
 import com.example.particlecomplex.utils.expression_utils.ExpressionExtendBuilder;
 import com.example.particlecomplex.particles.base.ParticleAreaSpawner;
 import com.example.particlecomplex.utils.file_utils.FileUtil;
 import com.example.particlecomplex.utils.file_utils.ParticleJsonUtil;
-import com.example.particlecomplex.particles.base.BaseParticleType;
 import com.google.gson.*;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
