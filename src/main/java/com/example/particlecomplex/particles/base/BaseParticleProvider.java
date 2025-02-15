@@ -20,10 +20,9 @@ public class BaseParticleProvider implements ParticleProvider<BaseParticleType> 
     @Override
     public Particle createParticle(BaseParticleType pType, @NotNull ClientLevel pLevel, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed) {
         BaseParticle exampleParticle = new BaseParticle(pLevel, this.sprites, pX, pY, pZ, pType.getSpeed(), pType.getColor(),
-                pType.getDiameter(), pType.getLifetime(), pType.getVecExpX(), pType.getVecExpY(), pType.getVecExpZ(), pType.getAx(),
-                pType.getAy(), pType.getAz(), pType.getCenter().get(0), pType.getCenter().get(1), pType.getCenter().get(2),
-                pType.getEntitiesID(), pType.getEntityID(), pType.getDynamicExp(),
-                pType.getRotationX(), pType.getRotationY(), pType.getRotationZ(), new Random().nextDouble(),new Random().nextDouble(),new Random().nextDouble(),pType.getVecAx(),pType.getVecAy(),pType.getVecAz(), pType.getAngle()[0],pType.getAngle()[1],pType.getAngle()[2]);
+                pType.getDiameter(), pType.getLifetime(), pType.getVecExpX(), pType.getVecExpY(), pType.getVecExpZ(), pType.getCenter().get(0), pType.getCenter().get(1), pType.getCenter().get(2),
+                pType.getEntitiesID(), pType.getDynamicExp(),
+                pType.getRotationX(), pType.getRotationY(), pType.getRotationZ(), new Random().nextDouble(),new Random().nextDouble(),new Random().nextDouble(), pType.getAngle()[0],pType.getAngle()[1],pType.getAngle()[2]);
         exampleParticle.pickSprite(this.sprites);
         return exampleParticle;
     }

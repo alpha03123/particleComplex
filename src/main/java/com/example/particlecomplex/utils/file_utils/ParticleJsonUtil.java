@@ -182,15 +182,6 @@ public class ParticleJsonUtil {
             }
             baseParticle.setEntitiesID(entitiesID);
         }
-        if (baseParticleObject.has("ax")) {
-            baseParticle.setAx(baseParticleObject.get("ax").getAsFloat());
-        }
-        if (baseParticleObject.has("ay")) {
-            baseParticle.setAy(baseParticleObject.get("ay").getAsFloat());
-        }
-        if (baseParticleObject.has("az")) {
-            baseParticle.setAz(baseParticleObject.get("az").getAsFloat());
-        }
         if (baseParticleObject.has("centerX") && baseParticleObject.has("centerY") && baseParticleObject.has("centerZ")) {
             double centerX = baseParticleObject.get("centerX").getAsDouble();
             double centerY = baseParticleObject.get("centerY").getAsDouble();

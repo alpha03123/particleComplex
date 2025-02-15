@@ -32,16 +32,9 @@ public class BaseParticle extends SimpleAnimatedParticle {
     private int colorY;
     private int colorZ;
     private int colorW;
-    final String vecAx;
-    final String vecAy;
-    final String vecAz;
+
     protected double age;
 
-
-
-    private double ax;
-    private double ay;
-    private double az;
 
     private final List<Entity> entities;
     private final double ydo;
@@ -60,7 +53,7 @@ public class BaseParticle extends SimpleAnimatedParticle {
     private String vecExpX;
     private String vecExpY;
     private String vecExpZ;
-    private final int entityID;
+
     private final List<String> DynamicProperties = new ArrayList<>();
     private double pitchX;
     private double yawY;
@@ -68,11 +61,11 @@ public class BaseParticle extends SimpleAnimatedParticle {
 
 
     public BaseParticle(ClientLevel pLevel, SpriteSet spriteSet, double pX, double pY, double pZ, Vector3d speed, Vector4i color,
-                        double diameter, int lifetime, String vecExpX, String vecExpY, String vecExpZ,
-                        double a_x, double a_y, double a_z, double centerX, double centerY, double centerZ,
-                        List<Integer> entitiesID, int entityID, String dyexp, double rx, double ry, double rz,
-                        double internalRandomValueVecX, double internalRandomValueVecY, double internalRandomValueVecZ, String vecAx, String vecAy,
-                        String vecAz, double pitchX, double yaw, double rollZ) {
+                        double diameter, int lifetime, String vecExpX, String vecExpY, String vecExpZ
+                        , double centerX, double centerY, double centerZ,
+                        List<Integer> entitiesID, String dyexp, double rx, double ry, double rz,
+                        double internalRandomValueVecX, double internalRandomValueVecY, double internalRandomValueVecZ,
+                        double pitchX, double yaw, double rollZ) {
         super(pLevel, pX, pY, pZ, spriteSet, 0);
         this.lifetime = lifetime;
         this.xd = speed.x;
@@ -81,9 +74,7 @@ public class BaseParticle extends SimpleAnimatedParticle {
         this.ydo = this.yd;
         this.xdo = this.xd;
         this.zdo = this.zd;
-        this.ax = a_x;
-        this.ay = a_y;
-        this.az = a_z;
+
         this.vecExpX = vecExpX;
         this.vecExpY = vecExpY;
         this.vecExpZ = vecExpZ;
@@ -107,7 +98,7 @@ public class BaseParticle extends SimpleAnimatedParticle {
         this.centerZ = centerZ;
 
         this.entities = entitiesID.stream().map(pLevel::getEntity).toList();
-        this.entityID = entityID;
+
         this.friction = 1F;
         this.dyexp = dyexp;
         this.rx = rx;
@@ -116,9 +107,7 @@ public class BaseParticle extends SimpleAnimatedParticle {
         this.internalRandomValueVecX = internalRandomValueVecX;
         this.internalRandomValueVecY = internalRandomValueVecY;
         this.internalRandomValueVecZ = internalRandomValueVecZ;
-        this.vecAx=vecAx;
-        this.vecAy=vecAy;
-        this.vecAz=vecAz;
+
         this.pitchX=pitchX;
         this.yawY =yaw;
         this.rollZ=rollZ;
@@ -279,149 +268,7 @@ public class BaseParticle extends SimpleAnimatedParticle {
         ExampleMod.LOGGER.error("Entity is null");
         return 0;
     }
-    public void fixAccelerationByExpression() {
-        if(vecAx==null||vecAy==null||vecAz==null){return;}
-        if (vecAx.isEmpty()) {
-            ExampleMod.LOGGER.error("X加速度表达式为空");
-        }
-        if (vecAy.isEmpty()) {
-            ExampleMod.LOGGER.error("Y加速度表达式为空");
-        }
-        if (vecAz.isEmpty()) {
 
-            ExampleMod.LOGGER.error("Z加速度表达式为空");
-        }
-        try {
-            Expression expX = new ExpressionExtendBuilder(vecAx)
-                    .variable("lifetime")
-                    .variable("t")
-                    .variable("x")
-                    .variable("y")
-                    .variable("z")
-                    .variable("sRandom")
-                    .variable("vx")
-                    .variable("vy")
-                    .variable("vz")
-                    .variable("pt")
-                    .build();
-
-
-            this.ax = expX.setVariable("t", this.age)
-                    .setVariable("lifetime", this.lifetime)
-                    .setVariable("x", this.getParticleRelativePos().get(0))
-                    .setVariable("y", this.getParticleRelativePos().get(1))
-                    .setVariable("z", this.getParticleRelativePos().get(2))
-                    .setVariable("vx",this.xd)
-                    .setVariable("vy",this.yd)
-                    .setVariable("vz",this.zd)
-                    .setVariable("sRandom", internalRandomValueVecX)
-                    .setVariable("pt",this.age/this.lifetime)
-                    .evaluate();
-
-
-            Expression expY = new ExpressionExtendBuilder(vecAy)
-                    .variable("lifetime")
-                    .variable("t")
-                    .variable("x")
-                    .variable("y")
-                    .variable("z")
-                    .variable("sRandom")
-                    .variable("vx")
-                    .variable("vy")
-                    .variable("vz")
-                    .variable("pt")
-                    .build();
-
-            this.ay += expY.setVariable("t", this.age)
-                    .setVariable("lifetime", this.lifetime)
-                    .setVariable("x", this.getParticleRelativePos().get(0))
-                    .setVariable("y", this.getParticleRelativePos().get(1))
-                    .setVariable("z", this.getParticleRelativePos().get(2))
-                    .setVariable("vx",this.xd)
-                    .setVariable("vy",this.yd)
-                    .setVariable("vz",this.zd)
-                    .setVariable("sRandom", internalRandomValueVecY)
-                    .setVariable("pt",this.age/this.lifetime)
-                    .evaluate();
-        } catch (Exception e) {
-            System.err.println("错误的参数格式");
-        }
-
-        Expression expZ = new ExpressionExtendBuilder(vecAz)
-                .variable("lifetime")
-                .variable("t")
-                .variable("x")
-                .variable("y")
-                .variable("z")
-                .variable("sRandom")
-                .variable("vx")
-                .variable("vy")
-                .variable("vz")
-                .variable("pt")
-                .build();
-        this.az = expZ.setVariable("t", this.age)
-                .setVariable("x", this.getParticleRelativePos().get(0))
-                .setVariable("y", this.getParticleRelativePos().get(1))
-                .setVariable("z", this.getParticleRelativePos().get(2))
-                .setVariable("vx",this.xd)
-                .setVariable("vy",this.yd)
-                .setVariable("vz",this.zd)
-                .setVariable("lifetime", this.lifetime)
-                .setVariable("sRandom", internalRandomValueVecZ)
-                .setVariable("pt",this.age/this.lifetime)
-                .evaluate();
-
-    }
-
-    public double fixAccelerationByExpression(List<Entity> entities, String vecA) {
-        if(vecAx==null||vecAy==null||vecAz==null){return 0;}
-        if (this.entities != null && !this.entities.isEmpty()) {
-            ExpressionBuilder exp_Builder = new ExpressionExtendBuilder(vecA)
-                    .variable("lifetime")
-                    .variable("t")
-                    .variable("x")
-                    .variable("y")
-                    .variable("z")
-                    .variable("vx")
-                    .variable("vy")
-                    .variable("vz")
-                    .variable("pt")
-
-                    .variable("sRandom");
-
-            for (int i = 0; i < entities.size(); i++) {
-                if (entities.get(i) != null) {
-                    exp_Builder
-                            .variable("ex" + i)
-                            .variable("ey" + i)
-                            .variable("ez" + i);
-                }
-            }
-            Expression exp_ = exp_Builder.build();
-            exp_.setVariable("t", this.age)
-                    .setVariable("lifetime", this.getLifetime())
-                    .setVariable("vx",this.xd)
-                    .setVariable("vy",this.yd)
-                    .setVariable("vz",this.zd)
-                    .setVariable("x", this.getParticleRelativePos().get(0))
-                    .setVariable("y", this.getParticleRelativePos().get(1))
-                    .setVariable("pt",this.age/this.lifetime)
-                    .setVariable("z", this.getParticleRelativePos().get(2));
-
-
-            for (int i = 0; i < entities.size(); i++) {
-                if (entities.get(i) != null) {
-                    exp_.setVariable("ex" + i, Objects.requireNonNull(entities.get(i)).getX() - centerX)
-                            .setVariable("ey" + i, Objects.requireNonNull(entities.get(i)).getY() - centerY)
-                            .setVariable("ez" + i, Objects.requireNonNull(entities.get(i)).getZ() - centerZ);
-
-                }
-            }
-            return exp_.evaluate();
-        }
-        ExampleMod.LOGGER.error("Entity is null");
-        return 0;
-    }
 
     public void UpdateDynamicExpToFactory() {
         if (dyexp == null || dyexp.trim().isEmpty()) {
@@ -574,9 +421,7 @@ public class BaseParticle extends SimpleAnimatedParticle {
     public void stringMap(String y, String Exp) {
         //控制自变量的类型
         Map<String, Double> variables = new HashMap<>();
-        variables.put("ax", this.ax);
-        variables.put("ay", this.ay);
-        variables.put("az", this.az);
+
         variables.put("centerX", this.centerX);
         variables.put("centerY", this.centerY);
         variables.put("centerZ", this.centerZ);
@@ -627,15 +472,6 @@ public class BaseParticle extends SimpleAnimatedParticle {
 
         //应变量控制
         switch (y) {
-            case "ax":
-                this.ax =  e_.setVariables(variables).evaluate();
-                break;
-            case "ay":
-                this.ay =  e_.setVariables(variables).evaluate();
-                break;
-            case "az":
-                this.az =  e_.setVariables(variables).evaluate();
-                break;
             case "centerX":
                 this.centerX = e_.setVariables(variables).evaluate();
                 break;
@@ -734,11 +570,7 @@ public class BaseParticle extends SimpleAnimatedParticle {
         this.setPos(this.x + deltaX,this.y+deltaY,this.z+deltaZ);
     }
 
-    public void fixVelocityByAcceleration() {
-        this.xd += this.ax / 20 * this.age;
-        this.yd += this.ay / 20 * this.age;
-        this.zd += this.az / 20  * this.age;
-    }
+
 
     public List<Double> getParticleRelativePos() {
         List<Double> relativePos = new ArrayList<>();
@@ -785,45 +617,13 @@ public class BaseParticle extends SimpleAnimatedParticle {
 
         }
     }
-    private void fixAExpWithEntity(){
-        if (this.entities != null && !this.entities.isEmpty()) {
-            try {
-                this.ax+=fixAccelerationByExpression(this.entities,this.vecAx);
-                this.ay+=fixAccelerationByExpression(this.entities,this.vecAy);
-                this.az+=fixAccelerationByExpression(this.entities,this.vecAz);
 
-            } catch (UnknownFunctionOrVariableException e) {
-                if (this.age % 100 == 0) {
-                    if (Minecraft.getInstance().player != null) {
-                        Minecraft.getInstance().player.sendSystemMessage(Component.literal("无效的速度表达式,跳过单次速度表达式映射"));
-                    }
-                }
-            } catch (ArithmeticException e) {
-                if (this.age % 100 == 0) {
-                    if (Minecraft.getInstance().player != null) {
-                        Minecraft.getInstance().player.sendSystemMessage(Component.literal("除零错误,跳过单次速度表达式映射"));
-                    }
-                }
-            } catch (Exception e) {
-                if (this.age % 100 == 0) {
-                    if (Minecraft.getInstance().player != null) {
-                        Minecraft.getInstance().player.sendSystemMessage(Component.literal("发生"+e.getClass()+"的 "+e.getMessage()+" 错误,跳过单次速度表达式映射"));
-                    }
-                }
-            }
-
-        }
-    }
     private void fixVecExpWithoutEntity(){
-        if (entities != null && entityID == 0 && entities.isEmpty()) {
+        if (entities != null  && entities.isEmpty()) {
             fixVelocityByExpression();
         }
     }
-    private void fixAExpWithoutEntity(){
-        if (entities != null && entityID == 0 && entities.isEmpty()) {
-            fixAccelerationByExpression();
-        }
-    }
+
 
     @Override
     public void tick() {
@@ -838,9 +638,7 @@ public class BaseParticle extends SimpleAnimatedParticle {
             fixVecExpWithEntity(); // 有实体的速度表达式更新
             fixVecExpWithoutEntity(); // 无实体的速度表达式更新
             rotate(); // 旋转
-            fixVelocityByAcceleration(); // 根据 v=at 修改速度
-            fixAExpWithEntity(); //  有实体的加速度表达式更新(有v)
-            fixAExpWithoutEntity(); // 无实体的加速度表达式更新(有v)
+
             updateOrigin(); // 根据 x=vt 修改位移
 
         this.zd = 0;

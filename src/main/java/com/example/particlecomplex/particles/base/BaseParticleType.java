@@ -30,7 +30,6 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
     private double ry;
     private double rz;
     private float fps = 1;
-    private int entityID;
     private Vector3d speed;
     private Vector4i color;
     private float diameter;
@@ -39,18 +38,10 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
     private String vecExpY;
     private String vecExpZ;
     private List<Integer> entitiesID;
-    private List<Entity> entities;
-    private double ax;
-    private double ay;
-    private double az;
     private double centerX;
     private double centerY;
     private double centerZ;
     private String dynamicExp;
-    private String vecAx;//加速度
-    private String vecAy;
-    private String vecAz;
-    private boolean isLocked;
     private  double pitchX;
     private  double yawY;
     private  double rollZ;
@@ -59,55 +50,8 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
 
     public static final Deserializer<BaseParticleType> DESERIALIZER = new Deserializer<>() {
         @Override
-        public @NotNull BaseParticleType fromCommand(@NotNull ParticleType<BaseParticleType> pParticleType, StringReader pReader) throws CommandSyntaxException {
-            final int MIN_COLOUR = 0;
-            final int MAX_COLOUR = 255;
-            pReader.expect(' '); // 处理空格
-            double speedX = pReader.readDouble(); // 读取第一个0
-            pReader.expect(' '); // 处理空格
-            double speedY = pReader.readDouble(); //....
-            pReader.expect(' ');
-            double speedZ = pReader.readDouble();
-            pReader.expect(' ');
-            int red = clamp(pReader.readInt(), MIN_COLOUR, MAX_COLOUR);
-            pReader.expect(' ');
-            int green = clamp(pReader.readInt(), MIN_COLOUR, MAX_COLOUR);
-            pReader.expect(' ');
-            int blue = clamp(pReader.readInt(), MIN_COLOUR, MAX_COLOUR);
-            pReader.expect(' ');
-            int alpha = clamp(pReader.readInt(), 1, MAX_COLOUR);
-            pReader.expect(' ');
-            float diameter = pReader.readFloat();
-            pReader.expect(' ');
-            int lifetime = pReader.readInt();
-            String vecExpX = pReader.readString();
-            pReader.expect(' ');
-            String vecExpY = pReader.readString();
-            pReader.expect(' ');
-            String vecExpZ = pReader.readString();
-            pReader.expect(' ');
-            double ax = pReader.readDouble();
-            pReader.expect(' ');
-            double ay = pReader.readDouble();
-            pReader.expect(' ');
-            double az = pReader.readDouble();
-            pReader.expect(' ');
-            double centerX = pReader.readDouble();
-            pReader.expect(' ');
-            double centerY = pReader.readDouble();
-            pReader.expect(' ');
-            double centerZ = pReader.readDouble();
-            pReader.expect(' ');
-            pReader.expect(' ');
-            int e1 = pReader.readInt();
-            List<Integer> l1 = new ArrayList<>();
-            l1.add(e1);
-            int entityId = pReader.readInt();
-            int fps = pReader.readInt();
-            String dynamicExp = pReader.readString();
-
-
-            return new BaseParticleType(new Vector3d(speedX, speedY, speedZ), new Vector4i(red, green, blue, alpha), diameter, lifetime, vecExpX, vecExpY, vecExpZ, ax, ay, az, centerX, centerY, centerZ, l1, entityId, fps, dynamicExp, 0, 0, 0,"","","",false,-1,-1,-1);
+        public @NotNull BaseParticleType fromCommand(@NotNull ParticleType<BaseParticleType> pParticleType, StringReader pReader) {
+            return new BaseParticleType();
         }
 
 
@@ -127,9 +71,7 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
             String vecExpX = pBuffer.readUtf();
             String vecExpY = pBuffer.readUtf();
             String vecExpZ = pBuffer.readUtf();
-            double ax = pBuffer.readDouble();
-            double ay = pBuffer.readDouble();
-            double az = pBuffer.readDouble();
+
             double centerX = pBuffer.readDouble();
             double centerY = pBuffer.readDouble();
             double centerZ = pBuffer.readDouble();
@@ -140,19 +82,17 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
             double rx = pBuffer.readDouble();
             double ry = pBuffer.readDouble();
             double rz = pBuffer.readDouble();
-            String vecAx=pBuffer.readUtf();
-            String vecAy=pBuffer.readUtf();
-            String vecAz=pBuffer.readUtf();
-            boolean isLocked=pBuffer.readBoolean();
+
+
             double pitchX=pBuffer.readDouble();
             double yawY=pBuffer.readDouble();
             double rollZ=pBuffer.readDouble();
-            return new BaseParticleType(new Vector3d(speedX, speedY, speedZ), new Vector4i(red, green, blue, alpha), diameter, lifetime, vecExpX, vecExpY, vecExpZ, ax, ay, az, centerX, centerY, centerZ, entitiesID, entityId, fps, dynamicExp, rx, ry, rz,vecAx,vecAy,vecAz,isLocked,pitchX,yawY,rollZ);
+            return new BaseParticleType(new Vector3d(speedX, speedY, speedZ), new Vector4i(red, green, blue, alpha), diameter, lifetime, vecExpX, vecExpY, vecExpZ, centerX, centerY, centerZ, entitiesID, entityId, fps, dynamicExp, rx, ry, rz,pitchX,yawY,rollZ);
         }
     };
 
 
-    public BaseParticleType(Vector3d speed, Vector4i color, float diameter, int lifetime, String vecExpX, String vecExpY, String vecExpZ, double ax, double ay, double az, double centerX, double centerY, double centerZ, List<Integer> entitiesID, int entityID, int fps, String dynamicExp, double rx, double ry, double rz, String vecAx, String vecAy, String vecAz, boolean isLocked, double pitchX, double yawY, double rollZ) {
+    public BaseParticleType(Vector3d speed, Vector4i color, float diameter, int lifetime, String vecExpX, String vecExpY, String vecExpZ, double centerX, double centerY, double centerZ, List<Integer> entitiesID, int entityID, int fps, String dynamicExp, double rx, double ry, double rz, double pitchX, double yawY, double rollZ) {
 
         super(true, DESERIALIZER);//控制粒子在人视线之外是否渲染(薛定谔的粒子
         this.speed = speed;
@@ -162,23 +102,15 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
         this.vecExpX = vecExpX;
         this.vecExpY = vecExpY;
         this.vecExpZ = vecExpZ;
-        this.ax = ax;
-        this.ay = ay;
-        this.az = az;
         this.centerX = centerX;
         this.centerY = centerY;
         this.centerZ = centerZ;
         this.entitiesID = entitiesID;
-        this.entityID = entityID;
         this.fps = fps;
         this.dynamicExp = dynamicExp;
         this.rx = rx;
         this.ry = ry;
         this.rz = rz;
-        this.vecAx=vecAx;
-        this.vecAz=vecAz;
-        this.vecAy=vecAy;
-        this.isLocked=isLocked;
         this.pitchX=pitchX;
         this.yawY=yawY;
         this.rollZ=rollZ;
@@ -195,18 +127,11 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
         this.vecExpX = "0";
         this.vecExpY = "0";
         this.vecExpZ = "0";
-        this.vecAx = "0";
-        this.vecAy= "0";
-        this.vecAz = "0";
-        this.ax = 0;
-        this.ay = 0;
-        this.az = 0;
         this.centerX = 0;
         this.centerY = 0;
         this.centerZ = 0;
         this.entitiesID = entitiesID != null ? entitiesID : new ArrayList<>();
         this.dynamicExp = "";
-        this.isLocked=false;
         this.pitchX=-1;
         this.yawY=-1;
         this.rollZ=-1;
@@ -240,10 +165,6 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
         pBuffer.writeDouble(this.rx);
         pBuffer.writeDouble(this.ry);
         pBuffer.writeDouble(this.rz);
-        pBuffer.writeUtf(this.vecAx);
-        pBuffer.writeUtf(this.vecAy);
-        pBuffer.writeUtf(this.vecAz);
-        pBuffer.writeBoolean(this.isLocked);
         pBuffer.writeDouble(this.pitchX);
         pBuffer.writeDouble(this.yawY);
         pBuffer.writeDouble(this.rollZ);
@@ -312,10 +233,7 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
         this.color = new Vector4i(r, g, b, a);
         return this;
     }
-    private BaseParticleType setIsLocked(boolean isLocked){
-        this.isLocked=isLocked;
-        return this;
-    }
+
     public BaseParticleType setSpeed(Vector3d speed) {
         this.speed = speed;
         return this;
@@ -355,20 +273,7 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
         return this;
     }
 
-    public BaseParticleType setAx(double ax) {
-        this.ax = ax;
-        return this;
-    }
 
-    public BaseParticleType setAy(double ay) {
-        this.ay = ay;
-        return this;
-    }
-
-    public BaseParticleType setAz(double az) {
-        this.az = az;
-        return this;
-    }
 
     public BaseParticleType setCenter(double centerX, double centerY, double centerZ) {
         this.centerX = centerX;
@@ -381,22 +286,8 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
         this.fps = fps;
         return this;
     }
-    public void setAExp(String vecAx, String vecAy, String vecAz){
-        this.vecAx=vecAx;
-        this.vecAy=vecAy;
-        this.vecAz=vecAz;
-    }
 
-    public String getVecAx(){
-        return this.vecAx;
-    }
-    public String getVecAy(){
-        return this.vecAy;
-    }
-    public String getVecAz(){
-        return this.vecAz;
-    }
-    public boolean getIsLocked(){return this.isLocked;}
+
 
 
 
@@ -449,25 +340,11 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
         return vecExpZ;
     }
 
-    public double getAx() {
-        return ax;
-    }
-
-    public double getAy() {
-        return ay;
-    }
-
-    public double getAz() {
-        return az;
-    }
 
     public List<Integer> getEntitiesID() {
         return entitiesID;
     }
 
-    public Integer getEntityID() {
-        return this.entityID;
-    }
 
 
     @Override
