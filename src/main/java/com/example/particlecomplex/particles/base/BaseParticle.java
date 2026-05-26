@@ -2,6 +2,7 @@ package com.example.particlecomplex.particles.base;
 
 import com.example.particlecomplex.ExampleMod;
 import com.example.particlecomplex.utils.expression_utils.ExpressionExtendBuilder;
+import com.example.particlecomplex.utils.task_scheduler_utils.Task;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
@@ -406,16 +407,7 @@ public class BaseParticle extends SimpleAnimatedParticle {
         this.rz = 0;
     }
 
-    // 新增辅助方法
-    private double[] getOriginPosition() {
-        return new double[]{this.originX, this.originY, this.originZ};
-    }
 
-    private void resetToOrigin() {
-        this.x = this.originX;
-        this.y = this.originY;
-        this.z = this.originZ;
-    }
 
 
     public void stringMap(String y, String Exp) {
@@ -627,7 +619,6 @@ public class BaseParticle extends SimpleAnimatedParticle {
 
     @Override
     public void tick() {
-
         this.zd = zdo;
         this.yd = ydo;
         this.xd = xdo;
@@ -638,14 +629,11 @@ public class BaseParticle extends SimpleAnimatedParticle {
             fixVecExpWithEntity(); // 有实体的速度表达式更新
             fixVecExpWithoutEntity(); // 无实体的速度表达式更新
             rotate(); // 旋转
-
             updateOrigin(); // 根据 x=vt 修改位移
-
         this.zd = 0;
         this.yd = 0;
         this.xd = 0;
         }
-
     }
 
 

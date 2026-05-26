@@ -10,6 +10,7 @@ import net.minecraft.core.particles.ParticleType;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Cod;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3d;
 import org.joml.Vector4i;
@@ -29,7 +30,7 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
     private double rx;
     private double ry;
     private double rz;
-    private float fps = 1;
+    private int fps = 1;
     private Vector3d speed;
     private Vector4i color;
     private float diameter;
@@ -45,6 +46,17 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
     private  double pitchX;
     private  double yawY;
     private  double rollZ;
+    private static final Codec<Vector3d> VECTOR3D_CODEC = Codec.DOUBLE.listOf()
+            .xmap(
+                    list -> new Vector3d(list.get(0), list.get(1), list.get(2)),
+                    vec -> List.of(vec.x, vec.y, vec.z)
+            );
+
+    private static final Codec<Vector4i> VECTOR4I_CODEC = Codec.INT.listOf()
+            .xmap(
+                    list -> new Vector4i(list.get(0), list.get(1), list.get(2), list.get(3)),
+                    vec -> List.of(vec.x, vec.y, vec.z, vec.w)
+            );
 
 
 
@@ -71,28 +83,24 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
             String vecExpX = pBuffer.readUtf();
             String vecExpY = pBuffer.readUtf();
             String vecExpZ = pBuffer.readUtf();
-
             double centerX = pBuffer.readDouble();
             double centerY = pBuffer.readDouble();
             double centerZ = pBuffer.readDouble();
             List<Integer> entitiesID = pBuffer.readIntIdList();
-            int entityId = pBuffer.readInt();
             int fps = pBuffer.readInt();
             String dynamicExp = pBuffer.readUtf();
             double rx = pBuffer.readDouble();
             double ry = pBuffer.readDouble();
             double rz = pBuffer.readDouble();
-
-
             double pitchX=pBuffer.readDouble();
             double yawY=pBuffer.readDouble();
             double rollZ=pBuffer.readDouble();
-            return new BaseParticleType(new Vector3d(speedX, speedY, speedZ), new Vector4i(red, green, blue, alpha), diameter, lifetime, vecExpX, vecExpY, vecExpZ, centerX, centerY, centerZ, entitiesID, entityId, fps, dynamicExp, rx, ry, rz,pitchX,yawY,rollZ);
+            return new BaseParticleType(new Vector3d(speedX, speedY, speedZ), new Vector4i(red, green, blue, alpha), diameter, lifetime, vecExpX, vecExpY, vecExpZ,new Vector3d(centerX,centerY,centerZ), entitiesID, fps, dynamicExp,new Vector3d(rx,ry,rz) ,pitchX,yawY,rollZ);
         }
     };
 
 
-    public BaseParticleType(Vector3d speed, Vector4i color, float diameter, int lifetime, String vecExpX, String vecExpY, String vecExpZ, double centerX, double centerY, double centerZ, List<Integer> entitiesID, int entityID, int fps, String dynamicExp, double rx, double ry, double rz, double pitchX, double yawY, double rollZ) {
+    public BaseParticleType(Vector3d speed, Vector4i color, float diameter, int lifetime, String vecExpX, String vecExpY, String vecExpZ,Vector3d centers, List<Integer> entitiesID, int fps, String dynamicExp, Vector3d rotation, double pitchX, double yawY, double rollZ) {
 
         super(true, DESERIALIZER);//控制粒子在人视线之外是否渲染(薛定谔的粒子
         this.speed = speed;
@@ -102,15 +110,15 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
         this.vecExpX = vecExpX;
         this.vecExpY = vecExpY;
         this.vecExpZ = vecExpZ;
-        this.centerX = centerX;
-        this.centerY = centerY;
-        this.centerZ = centerZ;
+        this.centerX = centers.x;
+        this.centerY = centers.y;
+        this.centerZ = centers.z;
         this.entitiesID = entitiesID;
         this.fps = fps;
         this.dynamicExp = dynamicExp;
-        this.rx = rx;
-        this.ry = ry;
-        this.rz = rz;
+        this.rx = rotation.x;
+        this.ry = rotation.y;
+        this.rz = rotation.z;
         this.pitchX=pitchX;
         this.yawY=yawY;
         this.rollZ=rollZ;
@@ -138,37 +146,62 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
     }
 
 
+
     @Override
     public @NotNull BaseParticleType getType() {
         return ModParticleType.EXAMPLE_PARTICLE_TYPE.get();
     }
 
+
+
     @Override
-    public void writeToNetwork(FriendlyByteBuf pBuffer) {
-        pBuffer.writeDouble(this.speed.x);
-        pBuffer.writeDouble(this.speed.y);
-        pBuffer.writeDouble(this.speed.z);
-        pBuffer.writeInt(this.color.x());
-        pBuffer.writeInt(this.color.y());
-        pBuffer.writeInt(this.color.z());
-        pBuffer.writeInt(this.color.w());
-        pBuffer.writeFloat(this.diameter);
-        pBuffer.writeInt(this.lifetime);
-        pBuffer.writeUtf(this.vecExpX);
-        pBuffer.writeUtf(this.vecExpY);
-        pBuffer.writeUtf(this.vecExpZ);
-        pBuffer.writeDouble(this.centerX);
-        pBuffer.writeDouble(this.centerY);
-        pBuffer.writeDouble(this.centerZ);
-        pBuffer.writeDouble(this.fps);
-        pBuffer.writeUtf(this.dynamicExp);
-        pBuffer.writeDouble(this.rx);
-        pBuffer.writeDouble(this.ry);
-        pBuffer.writeDouble(this.rz);
-        pBuffer.writeDouble(this.pitchX);
-        pBuffer.writeDouble(this.yawY);
-        pBuffer.writeDouble(this.rollZ);
+    public void writeToNetwork(FriendlyByteBuf buffer) {
+        // 写入 speed
+        buffer.writeDouble(this.speed.x);
+        buffer.writeDouble(this.speed.y);
+        buffer.writeDouble(this.speed.z);
+
+        // 写入 color
+        buffer.writeInt(this.color.x());
+        buffer.writeInt(this.color.y());
+        buffer.writeInt(this.color.z());
+        buffer.writeInt(this.color.w());
+
+        // 写入其他字段
+        buffer.writeFloat(this.diameter);
+        buffer.writeInt(this.lifetime);
+        buffer.writeUtf(this.vecExpX);
+        buffer.writeUtf(this.vecExpY);
+        buffer.writeUtf(this.vecExpZ);
+
+        // 写入 centers (Vector3d centerX, centerY, centerZ)
+        buffer.writeDouble(this.centerX);
+        buffer.writeDouble(this.centerY);
+        buffer.writeDouble(this.centerZ);
+
+        // entitiesID
+        buffer.writeCollection(this.entitiesID, FriendlyByteBuf::writeInt);
+
+        // fps
+        buffer.writeInt(this.fps);
+
+        // dynamicExp
+        buffer.writeUtf(this.dynamicExp);
+
+        // 写入 rotations (Vector3d rx, ry, rz)
+        buffer.writeDouble(this.rx);
+        buffer.writeDouble(this.ry);
+        buffer.writeDouble(this.rz);
+
+        // pitchX, yawY, rollZ
+        buffer.writeDouble(this.pitchX);
+        buffer.writeDouble(this.yawY);
+        buffer.writeDouble(this.rollZ);
     }
+
+
+
+
 
 
     @Override
@@ -282,7 +315,7 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
         return this;
     }
 
-    public BaseParticleType setFps(float fps) {
+    public BaseParticleType setFps(int   fps) {
         this.fps = fps;
         return this;
     }
@@ -303,7 +336,7 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
         return this.ry;
     }
 
-    public float getFps() {
+    public int getFps() {
         return this.fps;
     }
 
@@ -325,9 +358,34 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
 
     public List<Double> getCenter() {
         return Arrays.asList(centerX, centerY, centerZ);
-
+    }
+    public double getCenterX(){
+        return centerX;
+    }
+    public double getCenterY(){
+        return centerY;
+    }
+    public double getCenterZ(){
+        return centerZ;
     }
 
+    public double getPitchX() {
+        return pitchX;
+    }
+
+    public double getYawY() {
+        return yawY;
+    }
+
+    public double getRollZ() {
+        return rollZ;
+    }
+    public Vector3d getCenters(){
+        return new Vector3d(centerX,centerY,centerZ);
+    }
+    public Vector3d getRotations(){
+        return new Vector3d(rx,ry,rz);
+    }
     public String getVecExpX() {
         return vecExpX;
     }
@@ -348,7 +406,23 @@ public class BaseParticleType extends ParticleType<BaseParticleType> implements 
 
 
     @Override
-    public Codec<BaseParticleType> codec() {
-        return null;
+    public @NotNull Codec<BaseParticleType> codec() {
+        return RecordCodecBuilder.create(instance -> instance.group(
+                VECTOR3D_CODEC.fieldOf("speed").forGetter(BaseParticleType::getSpeed),
+                VECTOR4I_CODEC.fieldOf("color").forGetter(BaseParticleType::getColor),
+                Codec.FLOAT.fieldOf("diameter").forGetter(BaseParticleType::getDiameter),
+                Codec.INT.fieldOf("lifetime").forGetter(BaseParticleType::getLifetime),
+                Codec.STRING.fieldOf("vecExpX").forGetter(BaseParticleType::getVecExpX),
+                Codec.STRING.fieldOf("vecExpY").forGetter(BaseParticleType::getVecExpY),
+                Codec.STRING.fieldOf("vecExpZ").forGetter(BaseParticleType::getVecExpZ),
+                VECTOR3D_CODEC.fieldOf("centers").forGetter(BaseParticleType::getCenters),
+                Codec.list(Codec.INT).fieldOf("entitiesID").forGetter(BaseParticleType::getEntitiesID),
+                Codec.INT.fieldOf("fps").forGetter(BaseParticleType::getFps),
+                Codec.STRING.fieldOf("dynamicExp").forGetter(BaseParticleType::getDynamicExp),
+                VECTOR3D_CODEC.fieldOf("rotations").forGetter(BaseParticleType::getRotations),
+                Codec.DOUBLE.fieldOf("pitchX").forGetter(BaseParticleType::getPitchX),
+                Codec.DOUBLE.fieldOf("yawY").forGetter(BaseParticleType::getYawY),
+                Codec.DOUBLE.fieldOf("rollZ").forGetter(BaseParticleType::getRollZ)
+        ).apply(instance,BaseParticleType::new));
     }
 }

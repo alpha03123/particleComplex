@@ -143,7 +143,7 @@ public class ParticleJsonUtil {
     public static BaseParticleType setAttributesFromJson(BaseParticleType baseParticle, JsonObject baseParticleObject) {
         // 提取并设置各个属性
         if (baseParticleObject.has("tps")) {
-            baseParticle.setFps(baseParticleObject.get("tps").getAsFloat());
+            baseParticle.setFps(baseParticleObject.get("tps").getAsInt());
         }
         if (baseParticleObject.has("speed")) {
             JsonObject speedObject = baseParticleObject.getAsJsonObject("speed");
